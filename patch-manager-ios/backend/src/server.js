@@ -144,7 +144,7 @@ app.post('/v1/admin/keys', requireAdmin, async (req, res, next) => {
     const raw = 'PATCH-' + crypto.randomBytes(18).toString('base64url').toUpperCase();
     const { rows } = await pool.query(
       'INSERT INTO access_keys (key_hash,key_preview,label,expires_at) VALUES ($1,$2,$3,NOW()+($4::int * INTERVAL \'1 day\')) RETURNING id,key_preview AS key,label,expires_at,revoked,created_at',
-      [hashAccessKey(raw), raw.slice(0, 10) + '…' + raw.slice(-4), input.label, input.hours ? input.hours / 24 : input.days]
+      [hashAccessKey(raw), raw.slice(0, 10) + '…' + raw.slice(-4), input.label, input.hours ?? input.days * 24]
     );
     res.set('Cache-Control', 'no-store').status(201).json({ key: { ...rows[0], key: raw } });
   } catch (e) { next(e); }
