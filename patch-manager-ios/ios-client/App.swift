@@ -39,7 +39,7 @@ struct ClientView: View {
                         if selectedTab == 1 || selectedTab == 2 { packageSection }
                         if selectedTab == 3 { settingsSection }
                     }
-                    Text("NEX PATCHES  •  GESTIÓN SEGURA DE PAQUETES")
+                    Text("ALFRED IOS  •  GESTIÓN SEGURA DE PAQUETES")
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
                         .tracking(1.8).foregroundStyle(muted.opacity(0.65))
                         .padding(.top, 8).padding(.bottom, 18)
@@ -69,11 +69,11 @@ struct ClientView: View {
                 Spacer()
                 VStack(spacing: 1) {
                     HStack(spacing: 0) {
-                        Text("NE").foregroundStyle(.white)
-                        Text("X").foregroundStyle(red)
+                        Text("ALFRED").foregroundStyle(.white)
+                        Text(" IOS").foregroundStyle(red)
                     }
                     .font(.system(size: 39, weight: .black, design: .rounded)).italic()
-                    Text("P A T C H E S").font(.system(size: 10, weight: .bold)).tracking(5).foregroundStyle(.white.opacity(0.78))
+                    Text("I O S  M A N A G E R").font(.system(size: 10, weight: .bold)).tracking(5).foregroundStyle(.white.opacity(0.78))
                 }
                 Spacer()
                 Button { selectedTab = 3 } label: {
@@ -92,7 +92,7 @@ struct ClientView: View {
             iconTile("server.rack")
             VStack(alignment: .leading, spacing: 4) {
                 Text("Servidor").font(.system(size: 18, weight: .bold))
-                Text("Conexión con NEX").font(.system(size: 13)).foregroundStyle(muted)
+                Text("Conexión con ALFRED IOS").font(.system(size: 13)).foregroundStyle(muted)
             }
             Spacer()
             HStack(spacing: 6) {
