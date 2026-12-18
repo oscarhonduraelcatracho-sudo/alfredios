@@ -29,3 +29,7 @@ En cada proyecto ejecutar `xcodegen generate` y compilar con su scheme `PatchCli
 
 ## Railway
 El backend debe ejecutarse como servicio independiente con Root Directory `backend`. No cambies la raíz ni la configuración del servidor que aloja la web principal.
+
+
+## Compilación iOS
+Las aplicaciones cliente y administrador se compilan por separado mediante GitHub Actions en macOS. El flujo genera paquetes IPA sin firma para que el propietario los firme con su certificado de distribución.
