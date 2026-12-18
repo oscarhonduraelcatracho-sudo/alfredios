@@ -47,11 +47,12 @@ struct AdminView: View {
                         if selectedTab == 0 { patchList }
                         else { keyList }
                     }
-                    Text("NEX PATCHES ADMIN  •  PANEL DE CONTROL")
+                    Text("ALFRED IOS ADMIN  •  PANEL DE CONTROL")
                         .font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(1.6)
                         .foregroundStyle(muted.opacity(0.65)).padding(.top, 8).padding(.bottom, 18)
                 }
-                .padding(.horizontal, 20).padding(.top, 14)
+                .padding(.horizontal, 20).padding(.top, 54).padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
         }
         .preferredColorScheme(.dark)
@@ -77,8 +78,8 @@ struct AdminView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 0) {
-                    Text("NE").foregroundStyle(.white)
-                    Text("X").foregroundStyle(red)
+                    Text("ALFRED").foregroundStyle(.white)
+                    Text(" IOS").foregroundStyle(red)
                     Text("  ADMIN").font(.system(size: 15, weight: .black)).foregroundStyle(muted)
                 }.font(.system(size: 34, weight: .black, design: .rounded)).italic()
                 Text("CENTRO DE CONTROL").font(.system(size: 10, weight: .bold)).tracking(2.4).foregroundStyle(muted)
