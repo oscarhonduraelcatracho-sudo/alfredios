@@ -1,0 +1,24 @@
+# macOS / Xcode
+.DS_Store
+**/xcuserdata/
+**/*.xcuserstate
+**/DerivedData/
+**/.build/
+**/build/
+*.ipa
+*.xcarchive
+*.dSYM*
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.mobileprovision
+*.key
+
+# Dependencies / generated outputs
+**/node_modules/
+**/dist/
+**/coverage/
