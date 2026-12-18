@@ -8,7 +8,7 @@ struct PatchAdminApp: App {
 }
 
 struct AdminView: View {
-    @AppStorage("patch.api.url") private var apiURL = "https://patch-api.up.railway.app"
+    @AppStorage("patch.api.url") private var apiURL = "https://alfredios-production.up.railway.app"
     @AppStorage("patch.admin.token") private var token = ""
     @State private var patches: [PatchRecord] = []
     @State private var keys: [AccessKeyRecord] = []
