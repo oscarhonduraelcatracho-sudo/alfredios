@@ -7,7 +7,7 @@ struct PatchClientApp: App {
 
 struct ClientView: View {
     @AppStorage("patch.customer.key") private var savedKey = ""
-    @AppStorage("patch.api.url") private var apiURL = "https://patch-api.up.railway.app"
+    @AppStorage("patch.api.url") private var apiURL = "https://alfredios-production.up.railway.app"
     @State private var keyInput = ""
     @State private var patches: [PatchRecord] = []
     @State private var busyID: String?
