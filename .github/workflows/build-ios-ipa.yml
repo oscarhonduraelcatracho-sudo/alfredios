@@ -1,3 +1,4 @@
+# Ensures the IPA keeps the required Payload/<App>.app directory for sideloading.
 name: Build unsigned iOS IPAs
 
 on:
