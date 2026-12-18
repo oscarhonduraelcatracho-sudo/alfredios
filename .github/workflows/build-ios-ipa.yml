@@ -1,0 +1,52 @@
+name: Build unsigned iOS IPAs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - patch-manager-revision1
+    paths:
+      - "patch-manager-ios/ios-client/**"
+      - "patch-manager-ios/ios-admin/**"
+      - "patch-manager-ios/shared/**"
+      - ".github/workflows/build-ios-ipa.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build client app
+        working-directory: patch-manager-ios/ios-client
+        run: |
+          xcodegen generate
+          xcodebuild -project PatchClient.xcodeproj -scheme PatchClient -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/client-build" CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/client-ipa/Payload"
+          cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/PatchClient.app" "$RUNNER_TEMP/client-ipa/Payload/"
+          cd "$RUNNER_TEMP/client-ipa"
+          ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Client-unsigned.ipa"
+
+      - name: Build admin app
+        working-directory: patch-manager-ios/ios-admin
+        run: |
+          xcodegen generate
+          xcodebuild -project PatchAdmin.xcodeproj -scheme PatchAdmin -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/admin-build" CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/admin-ipa/Payload"
+          cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/PatchAdmin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
+          cd "$RUNNER_TEMP/admin-ipa"
+          ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Admin-unsigned.ipa"
+
+      - name: Upload unsigned IPA files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALFRED-IOS-unsigned-IPAs
+          path: |
+            NEX-Patches-Client-unsigned.ipa
+            NEX-Patches-Admin-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
