@@ -346,6 +346,8 @@ struct AdminView: View {
                 uploadRoute = "FreeFire/\(url.lastPathComponent)"
                 showUploadDetails = true
             } else {
+                let hasAccess = url.startAccessingSecurityScopedResource()
+                defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
                 try await PatchAPI.shared.replacePatchFile(id: replacingPatchID!, fileURL: url, token: token)
                 replacingPatchID = nil
                 await reload()
@@ -358,6 +360,8 @@ struct AdminView: View {
         guard let url = selectedUploadURL else { return }
         isLoading = true
         defer { isLoading = false }
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         do {
             try await PatchAPI.shared.upload(name: uploadName, description: uploadDescription, category: uploadCategory, route: uploadRoute, fileURL: url, token: token)
             showUploadDetails = false
