@@ -170,7 +170,7 @@ final class PatchAPI {
         field("description", description)
         field("category", category)
         field("route", route)
-        let fileData = try Data(contentsOf: fileURL)
+        let fileData = try Self.readCoordinatedFile(at: fileURL)
         let filename = fileURL.lastPathComponent
         append("--\(boundary)\r\n")
         append("Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\r\n")
@@ -208,7 +208,7 @@ final class PatchAPI {
         let boundary = "Boundary-\(UUID().uuidString)"
         var body = Data()
         func append(_ s: String) { body.append(Data(s.utf8)) }
-        let fileData = try Data(contentsOf: fileURL)
+        let fileData = try Self.readCoordinatedFile(at: fileURL)
         append("--\(boundary)\r\n")
         append("Content-Disposition: form-data; name=\"file\"; filename=\"\(fileURL.lastPathComponent)\"\r\n")
         append("Content-Type: application/octet-stream\r\n\r\n")
@@ -223,6 +223,19 @@ final class PatchAPI {
         )
     }
 
+    private static func readCoordinatedFile(at url: URL) throws -> Data {
+        var coordinationError: NSError?
+        var readError: Error?
+        var result = Data()
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { coordinatedURL in
+            do { result = try Data(contentsOf: coordinatedURL, options: .mappedIfSafe) }
+            catch { readError = error }
+        }
+        if let coordinationError { throw coordinationError }
+        if let readError { throw readError }
+        return result
+    }
+
     func setEnabled(id: String, enabled: Bool, token: String) async throws {
         let body = try JSONSerialization.data(withJSONObject: ["enabled": enabled])
         _ = try await request(path: "v1/admin/patches/\(id)", method: "PATCH", token: token, body: body)
@@ -232,8 +245,11 @@ final class PatchAPI {
         _ = try await request(path: "v1/admin/patches/\(id)", method: "DELETE", token: token)
     }
 
-    func createKey(label: String, days: Int, token: String) async throws -> AccessKeyRecord {
-        let body = try JSONSerialization.data(withJSONObject: ["label": label, "days": days])
+    func createKey(label: String, days: Int?, hours: Int?, token: String) async throws -> AccessKeyRecord {
+        var payload: [String: Any] = ["label": label]
+        if let hours, hours > 0 { payload["hours"] = hours }
+        else { payload["days"] = days ?? 30 }
+        let body = try JSONSerialization.data(withJSONObject: payload)
         let (data, _) = try await request(path: "v1/admin/keys", method: "POST", token: token, body: body)
         return try JSONDecoder().decode(AccessKeyResponse.self, from: data).key
     }
