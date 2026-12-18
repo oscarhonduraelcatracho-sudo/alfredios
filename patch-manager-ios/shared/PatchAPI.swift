@@ -81,7 +81,7 @@ final class PatchAPI {
             return components?.url ?? url
         }
         // Dominio de respaldo; puede reemplazarse desde la pantalla de acceso.
-        return URL(string: "https://patch-api.up.railway.app")!
+        return URL(string: "https://alfredios-production.up.railway.app")!
     }
 
     private func request(
