@@ -27,7 +27,7 @@ jobs:
           xcodegen generate
           xcodebuild -project PatchClient.xcodeproj -scheme PatchClient -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/client-build" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/client-ipa/Payload"
-          cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/PatchClient.app" "$RUNNER_TEMP/client-ipa/Payload/"
+          cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/NEX Patches.app" "$RUNNER_TEMP/client-ipa/Payload/"
           cd "$RUNNER_TEMP/client-ipa"
           ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Client-unsigned.ipa"
 
@@ -37,7 +37,7 @@ jobs:
           xcodegen generate
           xcodebuild -project PatchAdmin.xcodeproj -scheme PatchAdmin -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/admin-build" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/admin-ipa/Payload"
-          cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/PatchAdmin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
+          cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/NEX Patches Admin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
           cd "$RUNNER_TEMP/admin-ipa"
           ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Admin-unsigned.ipa"
 
