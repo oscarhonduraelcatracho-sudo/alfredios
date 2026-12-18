@@ -190,21 +190,21 @@ struct AdminView: View {
             async let k = PatchAPI.shared.adminKeys(token: token)
             patches = try await p
             keys = try await k
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
 
     @MainActor private func setEnabled(_ patch: PatchRecord, _ value: Bool) async {
         do {
             try await PatchAPI.shared.setEnabled(id: patch.id, enabled: value, token: token)
             await reload()
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
 
     @MainActor private func revoke(_ key: AccessKeyRecord, value: Bool) async {
         do {
             try await PatchAPI.shared.setKeyRevoked(id: key.id, revoked: value, token: token)
             await reload()
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
 
     @MainActor private func createKey() async {
@@ -214,7 +214,7 @@ struct AdminView: View {
             showNewKey = false
             newKeyLabel = ""
             await reload()
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
 
     @MainActor private func importFile(_ result: Result<[URL], Error>) async {
@@ -231,6 +231,6 @@ struct AdminView: View {
                 token: token
             )
             await reload()
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
 }
