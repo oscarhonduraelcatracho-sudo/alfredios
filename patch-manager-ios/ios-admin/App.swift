@@ -15,9 +15,18 @@ struct AdminView: View {
     @State private var selectedTab = 0
     @State private var isLoading = false
     @State private var showFilePicker = false
+    @State private var showUploadDetails = false
+    @State private var selectedUploadURL: URL?
+    @State private var uploadName = ""
+    @State private var uploadDescription = ""
+    @State private var uploadCategory = "Free Fire"
+    @State private var uploadRoute = "FreeFire/"
+    @State private var replacingPatchID: String?
     @State private var showNewKey = false
     @State private var newKeyLabel = ""
+    @State private var keyDurationUnit = "Días"
     @State private var newKeyDays = 30
+    @State private var newKeyHours = 1
     @State private var createdKey: String?
     @State private var error: String?
 
@@ -47,9 +56,10 @@ struct AdminView: View {
         }
         .preferredColorScheme(.dark)
         .task { if !token.isEmpty { await reload() } }
-        .fileImporter(isPresented: $showFilePicker, allowedContentTypes: [.item], allowsMultipleSelection: false) { result in
-            Task { await importFile(result) }
+        .fileImporter(isPresented: $showFilePicker, allowedContentTypes: [.data, .archive, .zip], allowsMultipleSelection: false) { result in
+            Task { await selectFile(result) }
         }
+        .sheet(isPresented: $showUploadDetails) { uploadDetailsSheet }
         .sheet(isPresented: $showNewKey) { newKeySheet }
         .alert("Administración", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) { error = nil }
@@ -173,12 +183,19 @@ struct AdminView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(patch.name).font(.system(size: 14, weight: .bold)).lineLimit(2)
                         Text("v\(patch.version)  •  \(patch.category)").font(.system(size: 11)).foregroundStyle(muted)
+                        Text("Ruta: \(patch.route)").font(.system(size: 10)).foregroundStyle(muted).lineLimit(2)
                         Text("\(ByteCountFormatter.string(fromByteCount: patch.size_bytes, countStyle: .file))")
                             .font(.system(size: 10)).foregroundStyle(muted)
                     }
                     Spacer(minLength: 4)
-                    Toggle("Visible", isOn: Binding(get: { patch.enabled ?? true }, set: { value in Task { await setEnabled(patch, value) } }))
-                        .labelsHidden().tint(red).scaleEffect(0.88)
+                    VStack(spacing: 8) {
+                        Toggle("Visible", isOn: Binding(get: { patch.enabled ?? true }, set: { value in Task { await setEnabled(patch, value) } }))
+                            .labelsHidden().tint(red).scaleEffect(0.88)
+                        Menu {
+                            Button { replacingPatchID = patch.id; showFilePicker = true } label: { Label("Subir actualización", systemImage: "arrow.up.doc") }
+                            Button(role: .destructive) { Task { await deletePatch(patch) } } label: { Label("Eliminar", systemImage: "trash") }
+                        } label: { Image(systemName: "ellipsis.circle.fill").font(.system(size: 21)).foregroundStyle(muted) }
+                    }
                 }.adminCard(padding: 13)
             }
         }
@@ -211,12 +228,13 @@ struct AdminView: View {
                             .padding(.horizontal, 9).padding(.vertical, 6)
                             .background((key.revoked ? red : Color.green).opacity(0.12), in: Capsule())
                     }
-                    HStack(spacing: 9) {
-                        Button(key.revoked ? "Activar" : "Revocar") { Task { await revoke(key, value: !key.revoked) } }
-                            .font(.system(size: 12, weight: .bold)).foregroundStyle(key.revoked ? .green : red)
-                            .padding(.horizontal, 13).padding(.vertical, 9)
-                            .background((key.revoked ? Color.green : red).opacity(0.12), in: Capsule())
-                        Spacer()
+                    HStack(spacing: 8) {
+                        Button(key.revoked ? "Reanudar" : "Pausar") { Task { await revoke(key, value: !key.revoked) } }
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(key.revoked ? .green : red)
+                            .padding(.horizontal, 11).padding(.vertical, 9).background((key.revoked ? Color.green : red).opacity(0.12), in: Capsule())
+                        Button("Resetear") { Task { await reset(key) } }
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white).padding(.horizontal, 11).padding(.vertical, 9).background(.white.opacity(0.08), in: Capsule())
+                        Button(role: .destructive) { Task { await deleteKey(key) } } label: { Image(systemName: "trash").font(.system(size: 12, weight: .bold)).foregroundStyle(red).padding(10).background(red.opacity(0.12), in: Circle()) }
                     }
                 }.adminCard(padding: 14)
             }
@@ -227,7 +245,13 @@ struct AdminView: View {
         NavigationStack {
             Form {
                 TextField("Etiqueta (opcional)", text: $newKeyLabel)
-                Stepper("Duración: \(newKeyDays) días", value: $newKeyDays, in: 1...3650)
+                Picker("Unidad", selection: $keyDurationUnit) { Text("Días").tag("Días"); Text("Horas").tag("Horas") }
+                    .pickerStyle(.segmented)
+                if keyDurationUnit == "Días" {
+                    Picker("Duración", selection: $newKeyDays) { ForEach([1,7,15,30], id: \.self) { Text("\($0) días").tag($0) } }
+                } else {
+                    Stepper("Duración: \(newKeyHours) horas", value: $newKeyHours, in: 1...87600)
+                }
             }
             .navigationTitle("Nueva KEY")
             .toolbar {
@@ -282,7 +306,7 @@ struct AdminView: View {
 
     @MainActor private func createKey() async {
         do {
-            let record = try await PatchAPI.shared.createKey(label: newKeyLabel, days: newKeyDays, token: token)
+            let record = try await PatchAPI.shared.createKey(label: newKeyLabel, days: keyDurationUnit == "Días" ? newKeyDays : nil, hours: keyDurationUnit == "Horas" ? newKeyHours : nil, token: token)
             createdKey = record.key ?? "KEY creada. Revisa el panel."
             showNewKey = false
             newKeyLabel = ""
@@ -290,21 +314,76 @@ struct AdminView: View {
         } catch let caughtError { self.error = caughtError.localizedDescription }
     }
 
-    @MainActor private func importFile(_ result: Result<[URL], Error>) async {
+    @MainActor private var uploadDetailsSheet: some View {
+        NavigationStack {
+            Form {
+                Section("Archivo seleccionado") { Text(selectedUploadURL?.lastPathComponent ?? "Ningún archivo") }
+                Section("Información del paquete") {
+                    TextField("Nombre", text: $uploadName)
+                    TextField("Descripción", text: $uploadDescription, axis: .vertical)
+                    Picker("Juego", selection: $uploadCategory) {
+                        Text("Free Fire").tag("Free Fire")
+                        Text("Free Fire Max").tag("Free Fire Max")
+                    }
+                    TextField("Ruta de destino", text: $uploadRoute).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Text("Ejemplo: FreeFire/archivo.dat. Usa una ruta relativa, sin / al inicio.").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Publicar paquete")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { showUploadDetails = false; selectedUploadURL = nil } }
+                ToolbarItem(placement: .confirmationAction) { Button("Subir") { Task { await performUpload() } }.disabled(selectedUploadURL == nil || uploadName.trimmingCharacters(in: .whitespaces).isEmpty || uploadRoute.trimmingCharacters(in: .whitespaces).isEmpty) }
+            }
+        }.presentationDetents([.medium, .large])
+    }
+
+    @MainActor private func selectFile(_ result: Result<[URL], Error>) async {
         do {
             guard let url = try result.get().first else { return }
-            let allowed = url.startAccessingSecurityScopedResource()
-            defer { if allowed { url.stopAccessingSecurityScopedResource() } }
-            try await PatchAPI.shared.upload(
-                name: url.deletingPathExtension().lastPathComponent,
-                description: "",
-                category: "Free Fire",
-                route: "packages/\(url.lastPathComponent)",
-                fileURL: url,
-                token: token
-            )
+            selectedUploadURL = url
+            if replacingPatchID == nil {
+                uploadName = url.deletingPathExtension().lastPathComponent
+                uploadRoute = "FreeFire/\(url.lastPathComponent)"
+                showUploadDetails = true
+            } else {
+                try await PatchAPI.shared.replacePatchFile(id: replacingPatchID!, fileURL: url, token: token)
+                replacingPatchID = nil
+                await reload()
+                error = "Archivo actualizado correctamente."
+            }
+        } catch let caughtError { replacingPatchID = nil; self.error = caughtError.localizedDescription }
+    }
+
+    @MainActor private func performUpload() async {
+        guard let url = selectedUploadURL else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await PatchAPI.shared.upload(name: uploadName, description: uploadDescription, category: uploadCategory, route: uploadRoute, fileURL: url, token: token)
+            showUploadDetails = false
+            selectedUploadURL = nil
+            uploadDescription = ""
+            await reload()
+            error = "Paquete publicado correctamente."
+        } catch let caughtError { self.error = caughtError.localizedDescription }
+    }
+
+    @MainActor private func deletePatch(_ patch: PatchRecord) async {
+        do { try await PatchAPI.shared.delete(id: patch.id, token: token); await reload() }
+        catch let caughtError { self.error = caughtError.localizedDescription }
+    }
+
+    @MainActor private func reset(_ key: AccessKeyRecord) async {
+        do {
+            let refreshed = try await PatchAPI.shared.resetKey(id: key.id, token: token)
+            createdKey = refreshed.key ?? "KEY renovada."
             await reload()
         } catch let caughtError { self.error = caughtError.localizedDescription }
+    }
+
+    @MainActor private func deleteKey(_ key: AccessKeyRecord) async {
+        do { try await PatchAPI.shared.deleteKey(id: key.id, token: token); await reload() }
+        catch let caughtError { self.error = caughtError.localizedDescription }
     }
 }
 
