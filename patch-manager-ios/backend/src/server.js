@@ -140,11 +140,11 @@ app.get('/v1/admin/keys', requireAdmin, async (_req, res, next) => {
 
 app.post('/v1/admin/keys', requireAdmin, async (req, res, next) => {
   try {
-    const input = z.object({ label: z.string().trim().max(100).default(''), days: z.number().int().min(1).max(3650) }).parse(req.body);
+    const input = z.object({ label: z.string().trim().max(100).default(''), days: z.number().int().min(1).max(3650).optional(), hours: z.number().int().min(1).max(87600).optional() }).refine(v => (v.days ?? 0) > 0 || (v.hours ?? 0) > 0, 'duration_required').parse(req.body);
     const raw = 'PATCH-' + crypto.randomBytes(18).toString('base64url').toUpperCase();
     const { rows } = await pool.query(
       'INSERT INTO access_keys (key_hash,key_preview,label,expires_at) VALUES ($1,$2,$3,NOW()+($4::int * INTERVAL \'1 day\')) RETURNING id,key_preview AS key,label,expires_at,revoked,created_at',
-      [hashAccessKey(raw), raw.slice(0, 10) + '…' + raw.slice(-4), input.label, input.days]
+      [hashAccessKey(raw), raw.slice(0, 10) + '…' + raw.slice(-4), input.label, input.hours ? input.hours / 24 : input.days]
     );
     res.set('Cache-Control', 'no-store').status(201).json({ key: { ...rows[0], key: raw } });
   } catch (e) { next(e); }
