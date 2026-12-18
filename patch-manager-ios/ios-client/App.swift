@@ -35,8 +35,8 @@ struct ClientView: View {
                     if savedKey.isEmpty {
                         accessCard
                     } else {
-                        if selectedTab == 0 || selectedTab == 1 { packageSection }
-                        if selectedTab == 2 { downloadsSection }
+                        if selectedTab == 0 { homeSection }
+                        if selectedTab == 1 || selectedTab == 2 { packageSection }
                         if selectedTab == 3 { settingsSection }
                     }
                     Text("NEX PATCHES  •  GESTIÓN SEGURA DE PAQUETES")
@@ -45,13 +45,15 @@ struct ClientView: View {
                         .padding(.top, 8).padding(.bottom, 18)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 14)
+                .padding(.top, 8)
             }
+            .ignoresSafeArea(.container, edges: .top)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !savedKey.isEmpty { bottomBar }
         }
         .preferredColorScheme(.dark)
+        .statusBarHidden(true)
         .task { if !savedKey.isEmpty { await loadCatalog() } }
         .alert("NEX Patches", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) { message = nil }
@@ -136,18 +138,50 @@ struct ClientView: View {
         .nexCard()
     }
 
+    private var homeSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("Inicio", subtitle: "Elige tu versión de Free Fire", symbol: "house.fill")
+            gameCard(title: "Free Fire", subtitle: "Archivos y actualizaciones", symbol: "flame.fill", count: patches.filter { $0.category == "Free Fire" }.count, tab: 1)
+            gameCard(title: "Free Fire MAX", subtitle: "Paquetes de la versión MAX", symbol: "bolt.fill", count: patches.filter { $0.category == "Free Fire Max" }.count, tab: 2)
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Descargas en este dispositivo", systemImage: "arrow.down.to.line").font(.system(size: 14, weight: .bold))
+                Text("\(downloadedIDs.count) archivos guardados localmente").font(.system(size: 12)).foregroundStyle(muted)
+            }.nexCard()
+        }
+    }
+
+    private func gameCard(title: String, subtitle: String, symbol: String, count: Int, tab: Int) -> some View {
+        Button { selectedTab = tab } label: {
+            HStack(spacing: 14) {
+                iconTile(symbol)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                    Text(subtitle).font(.system(size: 12)).foregroundStyle(muted)
+                    Text("\(count) paquetes disponibles").font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(red)
+            }.nexCard()
+        }.buttonStyle(.plain)
+    }
+
+    private var filteredPatches: [PatchRecord] {
+        let category = selectedTab == 1 ? "Free Fire" : "Free Fire Max"
+        return patches.filter { $0.category == category }
+    }
+
     private var packageSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionTitle("Paquetes disponibles", subtitle: "Selecciona un paquete para descargar", symbol: "square.stack.3d.up")
+            sectionTitle(selectedTab == 1 ? "Free Fire" : "Free Fire MAX", subtitle: "Descarga los archivos publicados para este juego", symbol: "square.stack.3d.up")
             if isLoading && patches.isEmpty { ProgressView().tint(red).frame(maxWidth: .infinity).padding(28) }
-            if patches.isEmpty && !isLoading {
+            if filteredPatches.isEmpty && !isLoading {
                 VStack(spacing: 8) {
                     Image(systemName: "shippingbox").font(.system(size: 28)).foregroundStyle(red)
                     Text("Sin paquetes publicados").font(.system(size: 15, weight: .semibold))
                     Text("Vuelve a actualizar el catálogo más tarde.").font(.system(size: 12)).foregroundStyle(muted)
                 }.frame(maxWidth: .infinity).nexCard()
             }
-            ForEach(patches) { patch in
+            ForEach(filteredPatches) { patch in
                 HStack(spacing: 13) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 13).fill(red.opacity(0.13)).frame(width: 48, height: 52)
@@ -225,9 +259,9 @@ struct ClientView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 0) {
-            tabButton("house", title: "Inicio", index: 0)
-            tabButton("square.stack.3d.up", title: "Paquetes", index: 1)
-            tabButton("arrow.down.to.line", title: "Descargas", index: 2)
+            tabButton("house.fill", title: "Inicio", index: 0)
+            tabButton("flame.fill", title: "Free Fire", index: 1)
+            tabButton("bolt.fill", title: "FF MAX", index: 2)
             tabButton("gearshape", title: "Ajustes", index: 3)
         }
         .padding(7).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 23))
