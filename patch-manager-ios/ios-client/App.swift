@@ -79,7 +79,18 @@ struct ClientView: View {
         List {
             Section("Paquetes disponibles") {
                 if patches.isEmpty && !isLoading {
-                    ContentUnavailableView("Sin paquetes", systemImage: "shippingbox", description: Text("Todavía no hay paquetes publicados."))
+                    VStack(spacing: 8) {
+                        Image(systemName: "shippingbox")
+                            .font(.system(size: 32))
+                            .foregroundStyle(.secondary)
+                        Text("Sin paquetes")
+                            .font(.headline)
+                        Text("Todavía no hay paquetes publicados.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
                 }
                 ForEach(patches) { patch in
                     HStack {
