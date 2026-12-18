@@ -29,7 +29,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/client-ipa/Payload"
           cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/NEX Patches.app" "$RUNNER_TEMP/client-ipa/Payload/"
           cd "$RUNNER_TEMP/client-ipa"
-          ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Client-unsigned.ipa"
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/NEX-Patches-Client-unsigned.ipa"
 
       - name: Build admin app
         working-directory: patch-manager-ios/ios-admin
@@ -39,7 +39,28 @@ jobs:
           mkdir -p "$RUNNER_TEMP/admin-ipa/Payload"
           cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/NEX Patches Admin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
           cd "$RUNNER_TEMP/admin-ipa"
-          ditto -c -k Payload "$GITHUB_WORKSPACE/NEX-Patches-Admin-unsigned.ipa"
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/NEX-Patches-Admin-unsigned.ipa"
+
+
+      - name: Verify IPA bundle structure
+        run: |
+          for ipa in NEX-Patches-Client-unsigned.ipa NEX-Patches-Admin-unsigned.ipa; do
+            echo "Checking $ipa"
+            listing="$(unzip -Z1 "$ipa")"
+            printf '%s\n' "$listing"
+            if ! printf '%s\n' "$listing" | grep -Eq '^Payload/[^/]+\.app/Info\.plist        uses: actions/upload-artifact@v4
+        with:
+          name: ALFRED-IOS-unsigned-IPAs
+          path: |
+            NEX-Patches-Client-unsigned.ipa
+            NEX-Patches-Admin-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+; then
+              echo "Invalid IPA structure: missing Payload/*.app/Info.plist"
+              exit 1
+            fi
+          done
 
       - name: Upload unsigned IPA files
         uses: actions/upload-artifact@v4
