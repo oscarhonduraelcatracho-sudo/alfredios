@@ -18,7 +18,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process
 const s3 = new S3Client({
   region: process.env.S3_REGION || process.env.AWS_REGION || 'iad',
   endpoint: process.env.S3_ENDPOINT,
-  forcePathStyle: true,
+  forcePathStyle: false,
   credentials: process.env.S3_ACCESS_KEY_ID ? { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY } : undefined
 });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024, files: 1 } });
