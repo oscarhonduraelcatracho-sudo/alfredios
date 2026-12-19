@@ -1,4 +1,4 @@
-# Ensures the IPA keeps the required Payload/<App>.app directory for sideloading.
+# Package correctly named ALFRED IOS apps for sideloading.
 name: Build unsigned iOS IPAs
 
 on:
@@ -28,9 +28,9 @@ jobs:
           xcodegen generate
           xcodebuild -project PatchClient.xcodeproj -scheme PatchClient -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/client-build" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/client-ipa/Payload"
-          cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/NEX Patches.app" "$RUNNER_TEMP/client-ipa/Payload/"
+          cp -R "$RUNNER_TEMP/client-build/Build/Products/Release-iphoneos/ALFRED IOS.app" "$RUNNER_TEMP/client-ipa/Payload/"
           cd "$RUNNER_TEMP/client-ipa"
-          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/NEX-Patches-Client-unsigned.ipa"
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/ALFRED-IOS-Client-unsigned.ipa"
 
       - name: Build admin app
         working-directory: patch-manager-ios/ios-admin
@@ -38,13 +38,13 @@ jobs:
           xcodegen generate
           xcodebuild -project PatchAdmin.xcodeproj -scheme PatchAdmin -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/admin-build" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/admin-ipa/Payload"
-          cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/NEX Patches Admin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
+          cp -R "$RUNNER_TEMP/admin-build/Build/Products/Release-iphoneos/ALFRED IOS Admin.app" "$RUNNER_TEMP/admin-ipa/Payload/"
           cd "$RUNNER_TEMP/admin-ipa"
-          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/NEX-Patches-Admin-unsigned.ipa"
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/ALFRED-IOS-Admin-unsigned.ipa"
 
-      - name: Verify IPA bundle structure
+      - name: Verify IPA bundle structure and display names
         run: |
-          for ipa in NEX-Patches-Client-unsigned.ipa NEX-Patches-Admin-unsigned.ipa; do
+          for ipa in ALFRED-IOS-Client-unsigned.ipa ALFRED-IOS-Admin-unsigned.ipa; do
             echo "Checking $ipa"
             listing="$(unzip -Z1 "$ipa")"
             printf '%s\n' "$listing"
@@ -59,7 +59,7 @@ jobs:
         with:
           name: ALFRED-IOS-unsigned-IPAs
           path: |
-            NEX-Patches-Client-unsigned.ipa
-            NEX-Patches-Admin-unsigned.ipa
+            ALFRED-IOS-Client-unsigned.ipa
+            ALFRED-IOS-Admin-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
