@@ -35,8 +35,7 @@ struct AdminView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.025, green: 0.025, blue: 0.035).ignoresSafeArea()
-            RadialGradient(colors: [red.opacity(0.15), .clear], center: .top, startRadius: 10, endRadius: 440).ignoresSafeArea()
+            Color.white.ignoresSafeArea()
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 22) {
                     header
@@ -51,11 +50,12 @@ struct AdminView: View {
                         .font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(1.6)
                         .foregroundStyle(muted.opacity(0.65)).padding(.top, 8).padding(.bottom, 18)
                 }
-                .padding(.horizontal, 20).padding(.top, 54).padding(.bottom, 24)
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
+                .ignoresSafeArea(.container, edges: .top)
                 .frame(maxWidth: .infinity)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .task { if !token.isEmpty { await reload() } }
         .fileImporter(isPresented: $showFilePicker, allowedContentTypes: [.data, .archive, .zip], allowsMultipleSelection: false) { result in
             Task { await selectFile(result) }
