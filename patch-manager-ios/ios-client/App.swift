@@ -20,12 +20,12 @@ struct ClientView: View {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
-    private let red = Color(red: 1, green: 0.19, blue: 0.23)
+    private let red = Color(red: 0.02, green: 0.39, blue: 1.0)
     private let muted = Color(red: 0.62, green: 0.62, blue: 0.66)
 
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color.black.ignoresSafeArea()
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 22) {
                     header
@@ -50,8 +50,8 @@ struct ClientView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !savedKey.isEmpty { bottomBar }
         }
-        .preferredColorScheme(.light)
-        .statusBarHidden(true)
+        .preferredColorScheme(.dark)
+        .statusBarHidden(false)
         .task { if !savedKey.isEmpty { await loadCatalog() } }
         .alert("NEX Patches", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) { message = nil }
@@ -245,7 +245,7 @@ struct ClientView: View {
                 Text("Servidor API").font(.system(size: 13, weight: .semibold))
                 TextField("URL del servidor", text: $apiURL).textInputAutocapitalization(.never).keyboardType(.URL).autocorrectionDisabled()
                     .font(.system(size: 13)).padding(13).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
-                Text("Los paquetes se guardan en el almacenamiento privado de NEX Patches.").font(.system(size: 11)).foregroundStyle(muted)
+                Text("Los paquetes se guardan en el almacenamiento privado de ALFRED IOS.").font(.system(size: 11)).foregroundStyle(muted)
             }.nexCard()
             Button(role: .destructive) { savedKey = ""; patches = []; downloadedIDs = []; selectedTab = 0 } label: {
                 Label("Cerrar sesión", systemImage: "rectangle.portrait.and.arrow.right")
@@ -258,14 +258,13 @@ struct ClientView: View {
     private var bottomBar: some View {
         HStack(spacing: 0) {
             tabButton("house.fill", title: "Inicio", index: 0)
-            tabButton("flame.fill", title: "Free Fire", index: 1)
-            tabButton("bolt.fill", title: "FF MAX", index: 2)
+            tabButton("square.stack.3d.up.fill", title: "Paquetes", index: 1)
             tabButton("gearshape", title: "Ajustes", index: 3)
         }
         .padding(7).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 23))
         .overlay(RoundedRectangle(cornerRadius: 23).stroke(.white.opacity(0.10), lineWidth: 1))
         .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 6)
-        .background(Color.black.opacity(0.88))
+        .background(Color.black)
     }
 
     private func tabButton(_ symbol: String, title: String, index: Int) -> some View {
