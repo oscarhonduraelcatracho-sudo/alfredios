@@ -12,9 +12,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nex.patches.admin
-        PRODUCT_NAME: NEX Patches Admin
+        PRODUCT_NAME: ALFRED IOS Admin
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: NEX Patches
-        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_CFBundleDisplayName: ALFRED IOS Admin
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
