@@ -25,9 +25,7 @@ struct ClientView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.025, green: 0.025, blue: 0.035).ignoresSafeArea()
-            RadialGradient(colors: [red.opacity(0.16), .clear], center: .top, startRadius: 10, endRadius: 430)
-                .ignoresSafeArea()
+            Color.white.ignoresSafeArea()
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 22) {
                     header
@@ -52,7 +50,7 @@ struct ClientView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !savedKey.isEmpty { bottomBar }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .statusBarHidden(true)
         .task { if !savedKey.isEmpty { await loadCatalog() } }
         .alert("NEX Patches", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
